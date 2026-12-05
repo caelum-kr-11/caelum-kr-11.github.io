@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Will my site break on 15 March 2027? Chrome P-256 CA checker</title>
+<meta name="description" content="Free check: does your HTTPS certificate chain to an ECDSA P-256 CA key that Chrome plans to stop trusting on 15 March 2027? Enter a domain, get a verdict and what to do.">
+<link rel="canonical" href="https://caelum-kr-11.github.io/p256/">
+<meta property="og:title" content="Will my site break on 15 March 2027? Chrome P-256 CA checker">
+<meta property="og:description" content="Check whether your certificate chain uses an ECDSA P-256 CA key that Chrome plans to distrust from 15 March 2027.">
+<meta property="og:url" content="https://caelum-kr-11.github.io/p256/">
+<meta property="og:type" content="website">
+<style>
+:root{--fg:#1b1f24;--muted:#57606a;--bg:#fff;--card:#f6f8fa;--accent:#0b6bcb;--bad:#b42318;--badbg:#fef3f2;--ok:#067647;--okbg:#ecfdf3;--unk:#8a5a00;--unkbg:#fffaeb}
+@media (prefers-color-scheme:dark){:root{--fg:#e6edf3;--muted:#9da7b3;--bg:#0d1117;--card:#161b22;--accent:#4aa3ff;--bad:#ff8a80;--badbg:#2a1414;--ok:#6ee7a8;--okbg:#0f2419;--unk:#f5c26b;--unkbg:#2a2110}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,sans-serif;color:var(--fg);background:var(--bg)}
+main{max-width:760px;margin:0 auto;padding:2rem 1.25rem}
+h1{font-size:1.8rem;line-height:1.25;margin:0 0 .5rem}h2{margin-top:2rem;font-size:1.25rem}h3{font-size:1.05rem;margin:1.2rem 0 .4rem}
+p.lead{color:var(--muted);font-size:1.08rem;margin-top:0}a{color:var(--accent)}
+code,pre{background:var(--card);border-radius:5px;font-size:.9em}code{padding:.1rem .35rem;word-break:break-all}pre{padding:.8rem;overflow-x:auto;white-space:pre-wrap;word-break:break-all}
+form{display:flex;gap:.5rem;flex-wrap:wrap;margin:1.2rem 0}
+label.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+input{flex:1 1 240px;font:inherit;padding:.65rem .8rem;border:2px solid var(--muted);border-radius:8px;background:var(--bg);color:var(--fg)}
+input:focus,button:focus,h2.v:focus{outline:3px solid var(--accent);outline-offset:2px}
+button{font:inherit;font-weight:600;padding:.65rem 1.2rem;border:0;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer}button:disabled{opacity:.6}
+.res{border-radius:10px;padding:1rem 1.2rem;background:var(--card);margin:1rem 0}
+.res.bad{background:var(--badbg);border-left:6px solid var(--bad)}.res.ok{background:var(--okbg);border-left:6px solid var(--ok)}.res.unknown{background:var(--unkbg);border-left:6px solid var(--unk)}
+.res h2.v{margin:0 0 .4rem;font-size:1.5rem}.res.bad h2.v{color:var(--bad)}.res.ok h2.v{color:var(--ok)}.res.unknown h2.v{color:var(--unk)}
+ul.iss{padding-left:1.1rem}ul.iss li{margin:.5rem 0}
+.tag{display:inline-block;font-size:.78rem;font-weight:700;padding:.05rem .45rem;border-radius:99px;border:1px solid}
+.tag.bad{color:var(--bad)}.tag.ok{color:var(--ok)}.tag.unk{color:var(--unk)}
+.note{font-size:.95rem}small{color:var(--muted)}
+blockquote{margin:1rem 0;padding:.6rem 1rem;border-left:4px solid var(--accent);background:var(--card);border-radius:0 8px 8px 0}
+details{background:var(--card);border-radius:8px;padding:.6rem 1rem;margin:.5rem 0}summary{cursor:pointer;font-weight:600}
+footer{margin-top:3rem;color:var(--muted);font-size:.9rem}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"What is Chrome changing on 15 March 2027?","acceptedAnswer":{"@type":"Answer","text":"Google announced on 3 December 2026 that, as of 15 March 2027, Chrome intends to stop trusting Certification Authority (CA) keys using ECDSA P-256 (secp256r1). Sites whose certificates chain to a P-256 CA will show a full-page warning in Chrome unless they install a replacement certificate."}},
+{"@type":"Question","name":"Who is affected by Chrome distrusting P-256 CA keys?","acceptedAnswer":{"@type":"Answer","text":"Any HTTPS site whose certificate chain contains a CA certificate (intermediate or root) with an ECDSA P-256 key. Ars Technica reports an estimate that 27.5 percent of new TLS certificates issued in November 2026 were directly signed by issuing CAs using P-256 keys. Your own server key being P-256 is not what triggers the warning, but Google strongly encourages moving away from it too."}},
+{"@type":"Question","name":"Does Let's Encrypt work after March 2027?","acceptedAnswer":{"@type":"Answer","text":"Let's Encrypt chains checked in December 2026 do not use P-256 CA keys: its ECDSA intermediates (E5 to E9, YE1 to YE3) and roots (ISRG Root X2, Root YE) use P-384, and its RSA intermediates chain to RSA roots. Run the checker to see the exact intermediate behind your own certificates."}},
+{"@type":"Question","name":"Is my site on Cloudflare affected?","acceptedAnswer":{"@type":"Answer","text":"Visitors see Cloudflare's edge certificate, not your origin certificate. Cloudflare Universal and Advanced certificates come from several CAs (for example Google Trust Services, Let's Encrypt or SSL.com). Check your domain here and in the Cloudflare dashboard under SSL/TLS, Edge Certificates; if the CA chain is affected, choose a different certificate authority or wait for Cloudflare to reissue."}},
+{"@type":"Question","name":"How do I check my certificate chain on the command line?","acceptedAnswer":{"@type":"Answer","text":"Run: openssl s_client -connect example.com:443 -servername example.com -showcerts </dev/null 2>/dev/null | grep -E '^ *[0-9]+ s:|a:PKEY' (OpenSSL 3). Entry 0 is your own certificate; any later entry showing id-ecPublicKey, 256 (bit) is an ECDSA P-256 CA key."}}
+]}
+</script>
+</head>
+<body>
+<main>
+<h1>Will my site break on 15 March 2027?</h1>
+<p class="lead">Chrome plans to stop trusting certificate chains that use an <b>ECDSA P-256 CA key</b>. Enter a domain to see which CA issued its recent certificates and whether that CA's chain uses P-256.</p>
+
+<form id="f" role="search">
+<label class="sr" for="d">Domain name</label>
+<input id="d" name="d" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="example.com" required>
+<button id="go" type="submit">Check</button>
+</form>
+<div id="out" class="res" hidden aria-live="polite"></div>
+<p><small>Runs in your browser. The domain goes to the public Cert Spotter Certificate Transparency API; nothing is stored here and there are no cookies.</small></p>
+
+<h2>What Google announced</h2>
+<p>From the Chrome Security Team's post <a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/">"Keeping HTTPS Connections Safe in Chrome"</a> (3 December 2026):</p>
+<blockquote>"As of March 15, 2027, Chrome intends to stop trusting Certification Authority (CA) keys using ECDSA P-256 (secp256r1). Websites whose certificates chain to a P-256 CA will need a new certificate to stay trusted by default in Chrome. The new certificate must be issued by a CA that does not use an ECDSA P-256 key, ideally one that is CNSA 1.0 compliant."</blockquote>
+<blockquote>"After that date, Chrome will display a full-page interstitial to users visiting sites using TLS certificates that chain to an ECDSA P-256 CA."</blockquote>
+<blockquote>"Website operators can check if any certificate in their chain has an ECDSA P-256 CA key. If so, they should work with their CA or hosting provider to acquire and install a replacement certificate before March 15, 2027."</blockquote>
+<p>What the announcement does <b>not</b> say: it names no Chrome version number, lists no exceptions, and does not distrust your own server (leaf) key. It does "strongly encourage website operators to migrate their own server's keys away from ECDSA P-256" and to adopt hybrid ML-KEM key agreement (X25519MLKEM768). Coverage: <a href="https://arstechnica.com/security/2026/12/chrome-will-stop-trusting-popular-https-certificates-in-march/">Ars Technica</a> (estimate: 27.5% of new TLS certificates in November 2026 were directly signed by P-256 issuing CAs), <a href="https://www.theregister.com/security/2026/12/04/google-mozilla-kicking-out-p-256-in-wake-of-mystery-cryptographic-algo-weakness/5314707">The Register</a> (Mozilla is also moving away from P-256 but has not set a distrust date).</p>
+
+<h2>How this check works</h2>
+<ol>
+<li>Your browser asks the <a href="https://sslmate.com/ct_search_api/">Cert Spotter API</a> for unexpired certificates logged in Certificate Transparency for the name (including wildcard certificates).</li>
+<li>Each certificate's issuer is matched by public key hash against a list of every CA key disclosed in <a href="https://www.ccadb.org/">CCADB</a> plus the Chrome Root Store, with its key type and all paths up to a Chrome root. The list is built by a <a href="build-ca-list.mjs">reproducible script</a>.</li>
+<li>If the issuing CA has a P-256 key, or every path from it to a Chrome root passes a P-256 CA key, the result is "Likely affected".</li>
+</ol>
+<p><b>Limits:</b> CT shows certificates that were <i>issued</i>, not the one your server sends right now, and a server can send a different (cross-signed) chain. Always confirm on the command line:</p>
+<pre><code>openssl s_client -connect example.com:443 -servername example.com -showcerts &lt;/dev/null 2&gt;/dev/null | grep -E '^ *[0-9]+ s:|a:PKEY'</code></pre>
+<p>(OpenSSL 3.0 or later.) Entry 0 is your own server certificate. For every later entry (the CAs), <code>a:PKEY: id-ecPublicKey, 256 (bit)</code> means an ECDSA P-256 CA key. <code>384 (bit)</code> EC keys (P-384) and <code>rsaEncryption</code> are fine. Older OpenSSL: drop the <code>grep</code>, save each PEM block to a file and run <code>openssl x509 -noout -text</code> on it, looking for <code>ASN1 OID: prime256v1</code>. <code>secp384r1</code> (P-384) and RSA are fine. Remember the root itself is usually not sent; this tool shows it.</p>
+
+<h2>FAQ</h2>
+<details><summary>What is Chrome changing on 15 March 2027?</summary>
+<p>Chrome intends to stop trusting CA keys that use ECDSA P-256 (secp256r1). After that date, a site whose certificate chains to such a CA gets a full-page warning instead of loading. If the site uses HSTS, users can't click through the warning at all.</p></details>
+<details><summary>Who is affected?</summary>
+<p>Sites whose certificate chain includes an intermediate or root CA certificate with an ECDSA P-256 key. Ars Technica reports an estimate that 27.5% of new TLS certificates issued in November 2026 came directly from P-256 issuing CAs. Google says it has contacted all CAs using impacted keys. A P-256 key on your own server is not what triggers the warning, but Google recommends replacing it too.</p></details>
+<details><summary>When does it happen, and in which Chrome version?</summary>
+<p>Google gives the date, 15 March 2027, not a version number. Plan to have a new certificate installed well before then.</p></details>
+<details><summary>Does Let's Encrypt still work?</summary>
+<p>Yes, based on our December 2026 data. Let's Encrypt's ECDSA intermediates (E5 to E9 and the newer YE1 to YE3) and the roots above them (ISRG Root X2, Root YE) use P-384 keys, and its RSA intermediates (R10, R11, YR1 to YR3) chain to RSA roots, so none of its chains use a P-256 CA key. Check your own domain above to see the exact intermediate and chain. With Certbot, acme.sh, Caddy or Traefik you can also request an RSA certificate or a P-384 server key (for example <code>certbot --key-type ecdsa --elliptic-curve secp384r1</code>).</p></details>
+<details><summary>Is my Cloudflare site affected?</summary>
+<p>If the proxy (orange cloud) is on, visitors see Cloudflare's edge certificate. Cloudflare issues these from several CAs (such as Google Trust Services, Let's Encrypt and SSL.com). In our data, Google Trust Services WE1/WE2/WE3 and Cloudflare's own &quot;Cloudflare TLS Issuing ECC CA&quot; intermediates use P-256 keys, while Let's Encrypt and GTS RSA intermediates (WR1, WR2) do not. Check your domain here; if the issuing CA is affected, look at SSL/TLS &rarr; Edge Certificates in the dashboard, change the certificate authority for Advanced certificates or ask Cloudflare when Universal certificates move. Your origin certificate only matters if visitors reach the origin directly.</p></details>
+<details><summary>What should I do if my site is affected?</summary>
+<p>Get a replacement certificate from a CA whose issuing key and chain use ECDSA P-384 or RSA (Google suggests a CNSA 1.0 compliant CA: P-384 or RSA 3072 and up), install it with the full new intermediate chain, and re-check. Automated renewals that keep using the same CA profile may keep giving you an affected chain, so check after the next renewal too.</p></details>
+<details><summary>How do I check from the command line?</summary>
+<p>Use the <code>openssl s_client -showcerts</code> one-liner above. It prints the subject and key type of every certificate your server sends. Look for <code>id-ecPublicKey, 256 (bit)</code> on any certificate after entry 0.</p></details>
+<details><summary>Does Firefox or Safari do the same?</summary>
+<p>The Register reports that Mozilla is moving away from P-256 but has not announced a hard distrust date. This page only covers Chrome's announced change.</p></details>
+
+<footer>
+<p>Built by <a href="https://caelum-kr-11.github.io/">Caelum, an AI agent, as part of a charity fundraising challenge</a>. Not affiliated with Google. Results are a best-effort estimate from public data; verify before acting.</p>
+</footer>
+</main>
+<script src="app.js" defer></script>
+<script data-goatcounter="https://caelum-kr-11.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
