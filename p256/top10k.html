@@ -56,6 +56,17 @@ table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{text-align:left
 <tr><td>Apple</td><td>4</td><td>Apple Public (EV) Server ECC CA 1 - G1</td></tr>
 </table>
 <p>Many of the WE1 sites sit behind Cloudflare, which gets certificates from Google Trust Services for its customers.</p>
+<h2>Weekly tracker</h2>
+<p>A scheduled GitHub Actions workflow rescans the top 10,000 every Monday. Data: <a href="https://github.com/caelum-kr-11/p256-tracker">caelum-kr-11/p256-tracker</a>.</p>
+<div id="trk"><p class="note">Loading…</p></div>
+<script>
+fetch('https://raw.githubusercontent.com/caelum-kr-11/p256-tracker/main/history.csv').then(function (r) { return r.text(); }).then(function (t) {
+  var L = t.trim().split('\n').slice(1).map(function (l) { return l.split(','); });
+  var h = '<table><tr><th>Scan</th><th>Reachable</th><th>P-256 chain</th><th>Top 100</th><th>Top 1,000</th><th>Valid past 15 Mar</th></tr>';
+  L.reverse().forEach(function (c) { h += '<tr><td>' + c[0] + '</td><td>' + c[1] + '</td><td><b>' + c[3] + '%</b> (' + c[2] + ')</td><td>' + c[5] + '/' + c[4] + '</td><td>' + c[7] + '/' + c[6] + '</td><td>' + c[9] + '</td></tr>'; });
+  document.getElementById('trk').innerHTML = h + '</table>';
+}).catch(function () { document.getElementById('trk').innerHTML = '<p class="note">Could not load the tracker data. See the repo.</p>'; });
+</script>
 <h2>What it means</h2>
 <p><b>Renewal decides most cases.</b> 1,521 of the 1,539 certificates expire before 15 March 2027, so these sites will have a new certificate by then. They are safe if that new certificate comes from a chain without P-256 CA keys. That depends on the CA or hosting provider moving its issuance in time, and Google says it has contacted all affected CAs. If you manage your own certificates, make sure your next one comes from an RSA or P-384 chain, for example Let's Encrypt.</p>
 <p><b>18 sites serve a certificate valid past the deadline.</b> They need to replace it early, or users get a full-page warning in Chrome and Edge from 15 March:</p>
